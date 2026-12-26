@@ -7,35 +7,53 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="<?php echo $base; ?>css/style.css">
+
+    <!-- ?v= makes the browser load the CSS again after it changes -->
+    <link rel="stylesheet" href="<?php echo $base; ?>css/style.css?v=<?php echo filemtime(__DIR__ . "/../css/style.css"); ?>">
 </head>
 <body>
 
+<?php
+// Used to highlight the menu link of the current page
+$current = $_SERVER["PHP_SELF"];
+?>
+
 <!-- Menu bar -->
-<nav class="navbar navbar-expand-sm bg-dark navbar-dark">
-    <span class="navbar-brand">SiswaShare</span>
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-brand">&#127891; SiswaShare</span>
 
-    <ul class="navbar-nav">
-        <li class="nav-item">
-            <a class="nav-link" href="<?php echo $base; ?>collection_points/index.php">Collection points</a>
-        </li>
+        <!-- Page links -->
+        <ul class="navbar-nav mx-auto">
+            <li class="nav-item">
+                <a class="nav-link <?php if (strpos($current, "/collection_points/") !== false) echo "active"; ?>"
+                   href="<?php echo $base; ?>collection_points/index.php">Collection points</a>
+            </li>
 
-        <?php if (isset($_SESSION["user_id"])): ?>
-            <li class="nav-item">
-                <a class="nav-link" href="<?php echo $base; ?>requests/create.php">Request an item</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="<?php echo $base; ?>logout.php">Log out</a>
-            </li>
-        <?php else: ?>
-            <li class="nav-item">
-                <a class="nav-link" href="<?php echo $base; ?>login.php">Log in</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="<?php echo $base; ?>register.php">Register</a>
-            </li>
-        <?php endif; ?>
-    </ul>
+            <?php if (isset($_SESSION["user_id"])): ?>
+                <li class="nav-item">
+                    <a class="nav-link <?php if (strpos($current, "/requests/") !== false) echo "active"; ?>"
+                       href="<?php echo $base; ?>requests/create.php">Request an item</a>
+                </li>
+            <?php endif; ?>
+        </ul>
+
+        <!-- Account links -->
+        <ul class="navbar-nav">
+            <?php if (isset($_SESSION["user_id"])): ?>
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo $base; ?>logout.php">&#8618; Log out</a>
+                </li>
+            <?php else: ?>
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo $base; ?>login.php">Log in</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo $base; ?>register.php">Register</a>
+                </li>
+            <?php endif; ?>
+        </ul>
+    </div>
 </nav>
 
 <div class="container my-4">
