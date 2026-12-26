@@ -1,4 +1,3 @@
-<?php?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +17,6 @@
 </nav>
 <div class="container my-4">
 <?php
-
 if (isset($_SESSION["message"]))
 {
     echo "<div class='alert alert-" . e($_SESSION["message_type"]) . "'>" . e($_SESSION["message"]) . "</div>";

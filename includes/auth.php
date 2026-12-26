@@ -1,4 +1,5 @@
 <?php
+
 if (session_status() == PHP_SESSION_NONE)
 {
     session_start();
@@ -21,6 +22,7 @@ function require_admin()
         die("Only administrators can open this page.");
     }
 }
+
 
 function e($text)
 {
