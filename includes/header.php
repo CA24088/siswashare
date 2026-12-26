@@ -22,6 +22,9 @@
 
         <?php if (isset($_SESSION["user_id"])): ?>
             <li class="nav-item">
+                <a class="nav-link" href="<?php echo $base; ?>requests/create.php">Request an item</a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="<?php echo $base; ?>logout.php">Log out</a>
             </li>
         <?php else: ?>
