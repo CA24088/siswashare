@@ -6,14 +6,12 @@ require_admin();
 
 $errors = array();
 
-// 1. Get the id from the address, for example edit.php?id=2
 $id = 0;
 if (isset($_GET["id"]))
 {
     $id = (int)$_GET["id"];
 }
 
-// 2. Load that one record.
 $point = null;
 $stmt = mysqli_prepare($conn, "SELECT * FROM collection_points WHERE id = ?");
 if ($stmt)
@@ -35,7 +33,6 @@ if (!$point)
     exit;
 }
 
-// 3. This part runs only after the Save button is clicked.
 if ($_SERVER["REQUEST_METHOD"] == "POST")
 {
     $point = read_point_form();
@@ -50,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         $saved = false;
         if ($stmt)
         {
-            // s = string, d = decimal number, i = integer
+           
             mysqli_stmt_bind_param($stmt, "sssddsi", $point["name"], $point["campus"], $point["address"],
                 $point["latitude"], $point["longitude"], $point["status"], $id);
             $saved = mysqli_stmt_execute($stmt);
