@@ -2,7 +2,6 @@
 require_once "../includes/db.php";
 require_once "../includes/auth.php";
 
-// 1. Read the search boxes. An empty box means "show all".
 $keyword = "";
 $campus = "";
 $status = "";
@@ -19,7 +18,6 @@ if (isset($_GET["status"]))
     $status = $_GET["status"];
 }
 
-// 2. Get the matching records. An empty box becomes '%%', which matches everything.
 $strSQL = "SELECT * FROM collection_points
            WHERE (name LIKE ? OR address LIKE ?) AND campus LIKE ? AND status LIKE ?
            ORDER BY campus, name";
@@ -109,7 +107,6 @@ if (is_admin())
 </form>
 
 <?php
-// 3. Show an error, a "no results" message, or the map and the table.
 if (!$rs)
 {
     echo "<div class='alert alert-danger'>Sorry, the collection points could not be loaded.</div>";
@@ -166,7 +163,6 @@ else
     </table>
   </div>
   <script>
-    // Give the PHP array to JavaScript, so the map can use it.
     var points = <?php echo json_encode($points, JSON_HEX_TAG); ?>;
   </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
