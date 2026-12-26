@@ -1,6 +1,3 @@
--- SiswaShare database. Import this file into an EMPTY database in phpMyAdmin.
--- Tables are created in order: a table must exist before another table links to it.
-
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -66,7 +63,6 @@ CREATE TABLE item_requests (
   FOREIGN KEY (item_id) REFERENCES items(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Sample data for testing. Both accounts use the password: Password123
 INSERT INTO users (name, email, password_hash, role) VALUES
 ('Test Admin', 'admin@example.com', '$2y$10$73k.flaMDFHPvbQLvRywiuL5ZpfYV8NeLrlVMo25a24L3AhFPcngq', 'admin'),
 ('Test Student', 'student@example.com', '$2y$10$73k.flaMDFHPvbQLvRywiuL5ZpfYV8NeLrlVMo25a24L3AhFPcngq', 'student'),
@@ -74,7 +70,7 @@ INSERT INTO users (name, email, password_hash, role) VALUES
 
 INSERT INTO categories (name) VALUES ('Electrical'), ('Books'), ('Room items'), ('Dry food');
 
--- Places and coordinates are from OpenStreetMap. The group chose them as example collection points.
+
 INSERT INTO collection_points (name, campus, address, latitude, longitude, status) VALUES
 ('Pusat Aktiviti Pelajar (PAP)', 'Pekan', 'Pusat Aktiviti Pelajar, UMPSA Kampus Pekan', 3.539253, 103.428223, 'open'),
 ('Perpustakaan UMPSA Pekan', 'Pekan', 'Perpustakaan, UMPSA Kampus Pekan', 3.543071, 103.431527, 'open'),
