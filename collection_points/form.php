@@ -1,5 +1,5 @@
 <?php
-// The form itself. create.php and edit.php both use it.
+
 $campuses = array("Pekan", "Gambang");
 $statuses = array("open", "closed");
 
@@ -8,7 +8,7 @@ if (isset($errors["save"]))
     echo "<div class='alert alert-danger'>" . e($errors["save"]) . "</div>";
 }
 ?>
-<!-- novalidate turns off the browser's own messages, so our messages are shown -->
+
 <form method="post" id="point-form" onsubmit="return checkForm()" novalidate>
   <div class="form-group">
     <label for="name">Name</label>
