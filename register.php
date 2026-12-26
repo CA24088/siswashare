@@ -3,36 +3,42 @@ require_once "includes/db.php";
 require_once "includes/auth.php";
 
 $errors = array();
-$name = "";
-$email = "";
+$name   = "";
+$email  = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST")
 {
-    // Read the form
     $name     = trim($_POST["name"] ?? "");
     $email    = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
     $confirm  = $_POST["confirm"] ?? "";
 
-    // Check the input
+
+    /* ---------- Check the input ---------- */
+
     if (strlen($name) < 3 || strlen($name) > 100)
     {
         $errors["name"] = "Name must be 3 to 100 characters.";
     }
+
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150)
     {
         $errors["email"] = "Enter a valid email address.";
     }
+
     if (strlen($password) < 8)
     {
         $errors["password"] = "Password must be at least 8 characters.";
     }
+
     if ($password != $confirm)
     {
         $errors["confirm"] = "The passwords do not match.";
     }
 
-    // Check for a duplicate email
+
+    /* ---------- Check for a duplicate email ---------- */
+
     if (count($errors) == 0)
     {
         $stmt = mysqli_prepare($conn, "SELECT id FROM users WHERE email = ?");
@@ -45,7 +51,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         }
     }
 
-    // Save the new account
+
+    /* ---------- Save the new account ---------- */
+
     if (count($errors) == 0)
     {
         $hash = password_hash($password, PASSWORD_DEFAULT);
@@ -55,8 +63,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 
         if (mysqli_stmt_execute($stmt))
         {
-            $_SESSION["message"] = "Account created. You can now log in.";
+            $_SESSION["message"]      = "Account created. You can log in now.";
             $_SESSION["message_type"] = "success";
+
             header("Location: login.php");
             exit;
         }
@@ -65,40 +74,63 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     }
 }
 
-// Form fields: id => label, input type, value to keep
-$fields = array(
-    "name"     => array("Full name", "text", $name),
-    "email"    => array("Email", "email", $email),
-    "password" => array("Password", "password", ""),
-    "confirm"  => array("Confirm password", "password", "")
-);
-
-$base = "";
+$base       = "";
 $page_title = "Register";
 require "includes/header.php";
 ?>
 
-<h1 class="h3">Register</h1>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
 
-<?php if (isset($errors["save"])) { ?>
-    <div class="alert alert-danger"><?php echo e($errors["save"]); ?></div>
-<?php } ?>
+                <h1 class="h3 text-center mb-4">Register</h1>
 
-<form method="post" onsubmit="return checkRegister()" novalidate>
-    <?php foreach ($fields as $id => list($label, $type, $value)) { ?>
-        <div class="form-group">
-            <label for="<?php echo $id; ?>"><?php echo $label; ?></label>
-            <input type="<?php echo $type; ?>" class="form-control"
-                   id="<?php echo $id; ?>" name="<?php echo $id; ?>"
-                   value="<?php echo e($value); ?>">
-            <small class="text-danger" id="<?php echo $id; ?>-error">
-                <?php echo e($errors[$id] ?? ""); ?>
-            </small>
+                <?php if (isset($errors["save"])): ?>
+                    <div class="alert alert-danger"><?php echo e($errors["save"]); ?></div>
+                <?php endif; ?>
+
+                <form method="post" onsubmit="return checkRegister()" novalidate>
+
+                    <div class="form-group">
+                        <label for="name">Full name</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                               value="<?php echo e($name); ?>">
+                        <small class="text-danger" id="name-error"><?php echo e($errors["name"] ?? ""); ?></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="<?php echo e($email); ?>">
+                        <small class="text-danger" id="email-error"><?php echo e($errors["email"] ?? ""); ?></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" class="form-control" id="password" name="password">
+                        <small class="text-danger" id="password-error"><?php echo e($errors["password"] ?? ""); ?></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm">Confirm password</label>
+                        <input type="password" class="form-control" id="confirm" name="confirm">
+                        <small class="text-danger" id="confirm-error"><?php echo e($errors["confirm"] ?? ""); ?></small>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-block">Register</button>
+
+                </form>
+
+                <p class="text-center small mt-3 mb-0">
+                    Already have an account? <a href="login.php">Log in here</a>
+                </p>
+
+            </div>
         </div>
-    <?php } ?>
-
-    <button type="submit" class="btn btn-success">Register</button>
-</form>
+    </div>
+</div>
 
 <script src="js/register.js"></script>
+
 <?php require "includes/footer.php"; ?>
