@@ -1,5 +1,4 @@
 <?php
-// Reads the form into one array, so create.php and edit.php do not repeat it.
 function read_point_form()
 {
     $point = array("name"=>"", "campus"=>"", "address"=>"", "latitude"=>"", "longitude"=>"", "status"=>"");
@@ -13,8 +12,6 @@ function read_point_form()
     return $point;
 }
 
-// Returns an array of errors. An empty array means the input is valid.
-// $id is the record being edited, or 0 when adding.
 function check_point($conn, $point, $id)
 {
     $errors = array();
@@ -32,7 +29,6 @@ function check_point($conn, $point, $id)
         $errors["address"] = "Address must be 5 to 255 characters.";
     }
 
-    // The location must be a number, and roughly inside Malaysia.
     if (!is_numeric($point["latitude"]) || !is_numeric($point["longitude"]))
     {
         $errors["location"] = "Choose a location on the map.";
@@ -47,7 +43,6 @@ function check_point($conn, $point, $id)
         $errors["status"] = "Choose a status.";
     }
 
-    // Duplicate check: same name on the same campus, but not this record itself.
     if (count($errors) == 0)
     {
         $strSQL = "SELECT id FROM collection_points WHERE name = ? AND campus = ? AND id <> ?";
@@ -66,7 +61,6 @@ function check_point($conn, $point, $id)
     return $errors;
 }
 
-// Prints one error message, or nothing when that box has no error.
 function show_error($errors, $box)
 {
     if (isset($errors[$box]))
