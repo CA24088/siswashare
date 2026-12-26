@@ -1,15 +1,38 @@
-/* ---------- Map setup (starts at UMPSA Pekan) ---------- */
+/* ---------- Map setup (UMPSA Pekan) ---------- */
 
-const map = L.map("map").setView([3.541, 103.43], 16);
+const home = [3.541, 103.43];
+const map = L.map("map").setView(home, 16);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors"
 }).addTo(map);
 
-let marker = null;
+
+/* ---------- Pins ---------- */
+
+function pin(colour) {
+    return L.divIcon({
+        className: "",
+        html: '<div class="pin ' + colour + '"></div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 31]
+    });
+}
+
+// A blue pin with a name for every open collection point
+points.forEach(function (point) {
+    const label = document.createElement("span");
+    label.textContent = point.name;
+
+    L.marker([point.latitude, point.longitude], { icon: pin("blue") })
+        .bindTooltip(label, { permanent: true, direction: "bottom" })
+        .addTo(map);
+});
 
 
-/* ---------- Show the details of the chosen item ---------- */
+/* ---------- Show the chosen item ---------- */
+
+let chosen = null;
 
 function setText(id, text) {
     document.getElementById(id).textContent = text;
@@ -18,32 +41,53 @@ function setText(id, text) {
 function showItem() {
     const select = document.getElementById("item_id");
     const option = select.options[select.selectedIndex];
-    const details = document.getElementById("details");
+    const nothingChosen = !option.value;
 
-    // Remove the old marker first
-    if (marker) {
-        marker.remove();
-        marker = null;
+    if (chosen) {
+        chosen.remove();
+        chosen = null;
     }
 
-    // Nothing chosen, so hide the details
-    if (!option.value) {
-        details.classList.add("d-none");
+    // Hide or show the preview, bottom label and green legend line
+    document.getElementById("preview").classList.toggle("d-none", nothingChosen);
+    document.getElementById("banner").classList.toggle("d-none", nothingChosen);
+    document.getElementById("legend-chosen").classList.toggle("d-none", nothingChosen);
+
+    if (nothingChosen) {
         return;
     }
 
     const item = option.dataset;
 
-    setText("description", item.description);
-    setText("category", "Category: " + item.category);
-    setText("condition", "Condition: " + item.condition);
-    setText("expiry", item.expiry ? "Expiry date: " + item.expiry : "");
-    setText("place", "Collect at: " + item.place);
-    details.classList.remove("d-none");
+    ["icon", "name", "description", "condition", "expiry", "place", "owner"].forEach(function (key) {
+        setText(key, item[key]);
+    });
 
-    const position = [item.lat, item.lng];
-    marker = L.marker(position).addTo(map);
-    map.setView(position, 17);
+    document.getElementById("expiry-row").classList.toggle("d-none", !item.expiry);
+    setText("banner", "📍 Collection point: " + item.place + " (" + item.campus + " campus)");
+
+    // Green pin on top of the chosen collection point
+    chosen = L.marker([item.lat, item.lng], { icon: pin("green"), zIndexOffset: 1000 }).addTo(map);
+    map.setView([item.lat, item.lng], 17);
+}
+
+
+/* ---------- Map tools ---------- */
+
+function searchPoint() {
+    const text = document.getElementById("search").value.trim().toLowerCase();
+
+    const found = points.find(function (point) {
+        return text.length > 2 && point.name.toLowerCase().includes(text);
+    });
+
+    if (found) {
+        map.setView([found.latitude, found.longitude], 18);
+    }
+}
+
+function recenter() {
+    map.setView(home, 16);
 }
 
 
@@ -52,7 +96,6 @@ function showItem() {
 function checkRequest() {
     const item = document.getElementById("item_id").value;
     const message = document.getElementById("message").value.trim();
-
     let error = "";
 
     if (!item) {
@@ -61,11 +104,9 @@ function checkRequest() {
         error = "Your message must be 5 to 255 characters.";
     }
 
-    document.getElementById("form-error").textContent = error;
-
+    setText("form-error", error);
     return error === "";
 }
 
 
-// Show the details again if the page reloads with an item selected
 showItem();

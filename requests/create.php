@@ -9,11 +9,10 @@ $message = "";
 $error   = "";
 
 
-/* ---------- 1. Get the items that can be requested ---------- */
+/* ---------- Items that can be requested ---------- */
 
-$sql = "SELECT i.id, i.name, i.description, i.item_condition, i.expiry_date,
-               cat.name AS category,
-               c.name AS place, c.latitude, c.longitude
+$sql = "SELECT i.id, i.user_id, i.name, i.description, i.item_condition, i.expiry_date,
+               cat.name AS category, c.name AS place, c.campus, c.latitude, c.longitude
         FROM items i
         JOIN categories cat ON cat.id = i.category_id
         JOIN collection_points c ON c.id = i.collection_point_id
@@ -35,14 +34,20 @@ while ($row = mysqli_fetch_assoc($result))
 }
 
 
-/* ---------- 2. Handle the submitted form ---------- */
+/* ---------- Open collection points for the map ---------- */
+
+$sql    = "SELECT name, latitude, longitude FROM collection_points WHERE status = 'open'";
+$result = mysqli_query($conn, $sql);
+$points = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+
+/* ---------- Save the request ---------- */
 
 if ($_SERVER["REQUEST_METHOD"] == "POST")
 {
     $item_id = (int)($_POST["item_id"] ?? 0);
     $message = trim($_POST["message"] ?? "");
 
-    // Check the input
     if (!isset($items[$item_id]))
     {
         $error = "Choose an item from the list.";
@@ -53,10 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     }
     else
     {
-        // Save the request
-        $sql = "INSERT INTO item_requests (user_id, item_id, message)
-                VALUES (?, ?, ?)";
-
+        $sql  = "INSERT INTO item_requests (user_id, item_id, message) VALUES (?, ?, ?)";
         $stmt = mysqli_prepare($conn, $sql);
         mysqli_stmt_bind_param($stmt, "iis", $user_id, $item_id, $message);
 
@@ -70,81 +72,120 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         }
 
         // 1062 is the MySQL code for a duplicate record
-        if (mysqli_errno($conn) == 1062)
-        {
-            $error = "You have already requested this item.";
-        }
-        else
-        {
-            $error = "Sorry, your request could not be saved.";
-        }
+        $error = mysqli_errno($conn) == 1062
+            ? "You have already requested this item."
+            : "Sorry, your request could not be saved.";
     }
 }
 
 
-/* ---------- 3. Show the page ---------- */
+/* ---------- Show the page ---------- */
+
+$icons = array("Electrical" => "⚡", "Books" => "📘", "Room items" => "🧺", "Dry food" => "🥫");
 
 $base       = "../";
 $page_title = "Request an item";
 require "../includes/header.php";
 ?>
 
-<h1 class="h3">Request an item</h1>
+<h1 class="page-title">Request an item</h1>
+<p class="text-muted mb-1">Pick something another student is giving away.</p>
+<p class="steps">1. Select item &rarr; 2. Message &rarr; 3. Collection point</p>
 
 <?php if ($error != ""): ?>
     <div class="alert alert-danger"><?php echo e($error); ?></div>
 <?php endif; ?>
 
-<form method="post" onsubmit="return checkRequest()" novalidate>
+<div class="row">
 
-    <!-- Item list -->
-    <div class="form-group">
-        <label for="item_id">Item</label>
-        <select class="form-control" id="item_id" name="item_id" onchange="showItem()">
-            <option value="">Choose an item</option>
+    <!-- Form -->
+    <div class="col-lg-5 mb-4">
+        <div class="card request-card h-100">
+            <form class="card-body" method="post" onsubmit="return checkRequest()" novalidate>
 
-            <?php foreach ($items as $item): ?>
-                <option value="<?php echo $item["id"]; ?>"
-                        data-description="<?php echo e($item["description"] ?? ""); ?>"
-                        data-category="<?php echo e($item["category"]); ?>"
-                        data-condition="<?php echo e(ucfirst($item["item_condition"])); ?>"
-                        data-expiry="<?php echo e($item["expiry_date"] ?? ""); ?>"
-                        data-place="<?php echo e($item["place"]); ?>"
-                        data-lat="<?php echo e($item["latitude"]); ?>"
-                        data-lng="<?php echo e($item["longitude"]); ?>"
-                        <?php if ($item["id"] == $item_id) echo "selected"; ?>>
-                    <?php echo e($item["name"]); ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </div>
+                <h2 class="h5 font-weight-bold">1. Choose item</h2>
+                <label for="item_id" class="small text-muted">Item</label>
+                <select class="form-control mb-3" id="item_id" name="item_id" onchange="showItem()">
+                    <option value="">Choose an item</option>
 
-    <!-- Item details, hidden until an item is chosen -->
-    <div id="details" class="card mb-3 d-none">
-        <div class="card-body">
-            <p id="description" style="white-space: pre-line;"></p>
-            <p id="category" class="mb-1"></p>
-            <p id="condition" class="mb-1"></p>
-            <p id="expiry" class="mb-1"></p>
-            <p id="place" class="mb-0"></p>
+                    <?php foreach ($items as $item): ?>
+                        <option value="<?php echo $item["id"]; ?>"
+                                data-name="<?php echo e($item["name"]); ?>"
+                                data-icon="<?php echo $icons[$item["category"]] ?? "📦"; ?>"
+                                data-description="<?php echo e($item["description"] ?? ""); ?>"
+                                data-condition="<?php echo e(ucfirst($item["item_condition"])); ?>"
+                                data-expiry="<?php echo e($item["expiry_date"] ?? ""); ?>"
+                                data-place="<?php echo e($item["place"]); ?>"
+                                data-campus="<?php echo e($item["campus"]); ?>"
+                                data-owner="Student #<?php echo $item["user_id"]; ?>"
+                                data-lat="<?php echo e($item["latitude"]); ?>"
+                                data-lng="<?php echo e($item["longitude"]); ?>"
+                                <?php if ($item["id"] == $item_id) echo "selected"; ?>>
+                            <?php echo e($item["name"]); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
+                <!-- Item preview -->
+                <div id="preview" class="preview d-none">
+                    <div id="icon" class="preview-icon"></div>
+                    <div class="small">
+                        <strong id="name"></strong>
+                        <div id="description" class="text-muted"></div>
+                        <div>Condition: <span id="condition"></span></div>
+                        <div id="expiry-row">Expiry date: <span id="expiry"></span></div>
+                        <div>Collection point: <span id="place"></span></div>
+                        <div>Owner: <span id="owner"></span></div>
+                    </div>
+                </div>
+
+                <h2 class="h5 font-weight-bold mt-3">2. Message to the owner</h2>
+                <label for="message" class="small text-muted">When can you collect it?</label>
+                <textarea class="form-control mb-3" id="message" name="message" rows="4" maxlength="255"
+                          placeholder="Hi! I can pick this up tomorrow between 2 and 4 pm."><?php echo e($message); ?></textarea>
+
+                <p id="form-error" class="text-danger small"></p>
+                <button type="submit" class="btn btn-success btn-block py-2">Send request &#10148;</button>
+                <a class="btn btn-link btn-block text-muted" href="../collection_points/index.php">Cancel / Back</a>
+
+            </form>
         </div>
     </div>
 
     <!-- Map -->
-    <div id="map" class="map mb-3"></div>
+    <div class="col-lg-7 mb-4">
+        <div class="map-box">
+            <div id="map"></div>
 
-    <!-- Message -->
-    <div class="form-group">
-        <label for="message">Message to the owner</label>
-        <textarea class="form-control" id="message" name="message"><?php echo e($message); ?></textarea>
+            <input id="search" class="form-control map-search" list="point-list"
+                   placeholder="Search collection points..." oninput="searchPoint()">
+            <datalist id="point-list">
+                <?php foreach ($points as $point): ?>
+                    <option value="<?php echo e($point["name"]); ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+
+            <button type="button" class="btn btn-light btn-sm map-recenter" onclick="recenter()">
+                &#8982; Recenter on UMPSA Pekan
+            </button>
+
+            <div class="map-legend">
+                <div id="legend-chosen" class="d-none">
+                    <span class="dot green"></span>Collect your item here
+                </div>
+                <div>
+                    <span class="dot blue"></span>Other collection points
+                </div>
+            </div>
+
+            <div id="banner" class="map-banner d-none"></div>
+        </div>
     </div>
 
-    <p id="form-error" class="text-danger"></p>
-    <button type="submit" class="btn btn-success">Send request</button>
-
-</form>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>const points = <?php echo json_encode($points, JSON_HEX_TAG); ?>;</script>
 <script src="../js/request.js"></script>
 
 <?php require "../includes/footer.php"; ?>
