@@ -1,4 +1,4 @@
-<?php // TEMPORARY version. Aqila will replace the design. Pages set $base and $page_title first. ?>
+<?php?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +18,7 @@
 </nav>
 <div class="container my-4">
 <?php
-// Show the success or error message once, then remove it.
+
 if (isset($_SESSION["message"]))
 {
     echo "<div class='alert alert-" . e($_SESSION["message_type"]) . "'>" . e($_SESSION["message"]) . "</div>";
