@@ -9,8 +9,7 @@ if (isset($_POST["id"]))
     $id = (int)$_POST["id"];
 }
 
-// 1. Count the items and drives that still use this point.
-// $id is safe inside the SQL because (int) above only lets a number through.
+
 $used = 0;
 $rs_items = mysqli_query($conn, "SELECT id FROM items WHERE collection_point_id = $id");
 $rs_drives = mysqli_query($conn, "SELECT id FROM move_out_drives WHERE collection_point_id = $id");
@@ -19,7 +18,6 @@ if ($rs_items && $rs_drives)
     $used = mysqli_num_rows($rs_items) + mysqli_num_rows($rs_drives);
 }
 
-// 2. Delete the point only if nothing uses it.
 $_SESSION["message_type"] = "danger";
 if ($used > 0)
 {
