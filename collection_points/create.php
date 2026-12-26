@@ -7,7 +7,7 @@ require_admin();
 $errors = array();
 $point = array("name"=>"", "campus"=>"", "address"=>"", "latitude"=>"", "longitude"=>"", "status"=>"open");
 
-// This part runs only after the Save button is clicked.
+
 if ($_SERVER["REQUEST_METHOD"] == "POST")
 {
     $point = read_point_form();
@@ -21,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         $saved = false;
         if ($stmt)
         {
-            // s = string, d = decimal number
+           
             mysqli_stmt_bind_param($stmt, "sssdds", $point["name"], $point["campus"], $point["address"],
                 $point["latitude"], $point["longitude"], $point["status"]);
             $saved = mysqli_stmt_execute($stmt);
