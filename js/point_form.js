@@ -1,4 +1,3 @@
-// ---------- Part 1: check the form before it is sent ----------
 function checkForm()
 {
   var name = document.getElementById("name").value.trim();
@@ -8,7 +7,6 @@ function checkForm()
   var longitude = document.getElementById("longitude").value.trim();
   var valid = true;
 
-  // Clear the old messages first.
   document.getElementById("name-error").innerHTML = "";
   document.getElementById("campus-error").innerHTML = "";
   document.getElementById("address-error").innerHTML = "";
@@ -40,14 +38,12 @@ function checkForm()
     valid = false;
   }
 
-  return valid;   // false stops the form from being sent
+  return valid;   
 }
 
-// ---------- Part 2: the map ----------
 var map = null;
 var marker = null;
 
-// Fills the latitude and longitude boxes and moves the marker.
 function setPlace(latitude, longitude)
 {
   document.getElementById("latitude").value = Number(latitude).toFixed(6);
@@ -73,14 +69,13 @@ function mapClicked(event)
 
 function showMap()
 {
-  map = L.map("map").setView([3.63, 103.27], 10);   // between Pekan and Gambang
+  map = L.map("map").setView([3.63, 103.27], 10);  
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   map.on("click", mapClicked);
 
-  // On the edit page the boxes already have values, so show them.
   var latitude = document.getElementById("latitude").value;
   var longitude = document.getElementById("longitude").value;
   if (latitude != "" && longitude != "" && !isNaN(latitude) && !isNaN(longitude))
@@ -89,7 +84,6 @@ function showMap()
   }
 }
 
-// L is made by Leaflet. If Leaflet did not load, show a message instead.
 if (typeof L == "undefined")
 {
   document.getElementById("find-message").innerHTML = "The map could not load. You can type the latitude and longitude instead.";
@@ -99,7 +93,6 @@ else
   showMap();
 }
 
-// ---------- Part 3: ask the Nominatim API for the address ----------
 function findAddress()
 {
   var address = document.getElementById("address").value.trim();
@@ -113,10 +106,8 @@ function findAddress()
 
   var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=my&q=" + encodeURIComponent(address);
 
-  // Send the address, read the reply, then show it. If anything fails, run searchFailed.
   fetch(url).then(readReply).then(showResult).catch(searchFailed);
 
-  // Nominatim allows one search per second, so wait before the next one.
   setTimeout(enableButton, 1000);
 }
 
