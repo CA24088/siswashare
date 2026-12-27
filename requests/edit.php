@@ -10,7 +10,10 @@ mysqli_stmt_execute($stmt);
 $request = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
 // Which statuses can an admin choose next?
-$next = array("pending" => array("approved", "rejected"), "approved" => array("collected", "rejected"));
+$next = array(
+    "pending"  => array("approved", "rejected"),
+    "approved" => array("collected", "rejected")
+);
 
 $allowed = $request && (is_admin()
     ? isset($next[$request["status"]])
@@ -32,7 +35,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
         $status = $_POST["status"] ?? "";
 
         // Only one student can have the same item
-        $sql = "SELECT id FROM item_requests WHERE item_id = ? AND id <> ? AND status IN ('approved', 'collected')";
+        $sql = "SELECT id FROM item_requests
+                WHERE item_id = ? AND id <> ? AND status IN ('approved', 'collected')";
         $stmt = mysqli_prepare($conn, $sql);
         mysqli_stmt_bind_param($stmt, "ii", $request["item_id"], $id);
         mysqli_stmt_execute($stmt);
@@ -102,7 +106,9 @@ require "../includes/header.php";
     <div class="alert alert-danger"><?php echo e($error); ?></div>
 <?php endif; ?>
 
-<form method="post" class="card card-body">
+<form method="post" class="card card-body" onsubmit="return checkEdit()" novalidate>
+    <p id="form-error" class="text-danger small"></p>
+
     <?php if (is_admin()): ?>
         <label for="status">New status</label>
         <select id="status" name="status" class="form-control mb-3">
@@ -112,7 +118,8 @@ require "../includes/header.php";
         </select>
     <?php else: ?>
         <label for="message">Message to the owner</label>
-        <textarea id="message" name="message" class="form-control mb-3" minlength="5" maxlength="255" required><?php echo e($message); ?></textarea>
+        <textarea id="message" name="message" class="form-control mb-3"
+                  maxlength="255"><?php echo e($message); ?></textarea>
     <?php endif; ?>
 
     <div>
@@ -120,5 +127,18 @@ require "../includes/header.php";
         <a href="index.php" class="btn btn-link">Cancel</a>
     </div>
 </form>
+
+<script>
+function checkEdit() {
+    const box = document.getElementById("message");
+    if (!box) return true; // admins only choose a status
+
+    const length = box.value.trim().length;
+    const ok = length >= 5 && length <= 255;
+    document.getElementById("form-error").textContent =
+        ok ? "" : "Your message must be 5 to 255 characters.";
+    return ok;
+}
+</script>
 
 <?php require "../includes/footer.php"; ?>

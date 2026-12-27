@@ -3,9 +3,14 @@
 const home = [3.541, 103.43];
 const map = L.map("map").setView(home, 16);
 
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors"
 }).addTo(map);
+
+// Tell the user if the map cannot load
+tiles.on("tileerror", function () {
+    setText("form-error", "The map could not load. You can still send your request.");
+});
 
 
 /* ---------- Pins ---------- */
@@ -48,7 +53,6 @@ function showItem() {
         chosen = null;
     }
 
-    // Hide or show the preview, bottom label and green legend line
     document.getElementById("preview").classList.toggle("d-none", nothingChosen);
     document.getElementById("banner").classList.toggle("d-none", nothingChosen);
     document.getElementById("legend-chosen").classList.toggle("d-none", nothingChosen);
@@ -66,7 +70,6 @@ function showItem() {
     document.getElementById("expiry-row").classList.toggle("d-none", !item.expiry);
     setText("banner", "📍 Collection point: " + item.place + " (" + item.campus + " campus)");
 
-    // Green pin on top of the chosen collection point
     chosen = L.marker([item.lat, item.lng], { icon: pin("green"), zIndexOffset: 1000 }).addTo(map);
     map.setView([item.lat, item.lng], 17);
 }
