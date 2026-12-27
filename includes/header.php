@@ -32,8 +32,12 @@ $current = $_SERVER["PHP_SELF"];
 
             <?php if (isset($_SESSION["user_id"])): ?>
                 <li class="nav-item">
-                    <a class="nav-link <?php if (strpos($current, "/requests/") !== false) echo "active"; ?>"
-                       href="<?php echo $base; ?>requests/create.php">Request an item</a>
+                    <a class="nav-link <?php if (strpos($current, "/requests/index.php") !== false) echo "active"; ?>"
+                       href="<?php echo $base; ?>requests/index.php">My Requests</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php if (strpos($current, "/requests/create.php") !== false) echo "active"; ?>"
+                       href="<?php echo $base; ?>requests/create.php">Get an item</a>
                 </li>
             <?php endif; ?>
         </ul>

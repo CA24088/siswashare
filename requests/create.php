@@ -67,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
             $_SESSION["message"]      = "Request sent.";
             $_SESSION["message_type"] = "success";
 
-            header("Location: create.php");
+            header("Location: index.php");
             exit;
         }
 
@@ -84,13 +84,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 $icons = array("Electrical" => "⚡", "Books" => "📘", "Room items" => "🧺", "Dry food" => "🥫");
 
 $base       = "../";
-$page_title = "Request an item";
+$page_title = "Get an item";
 require "../includes/header.php";
 ?>
 
-<h1 class="page-title">Request an item</h1>
+<h1 class="page-title">Get an item</h1>
 <p class="text-muted mb-1">Pick something another student is giving away.</p>
-<p class="steps">1. Select item &rarr; 2. Message &rarr; 3. Collection point</p>
+<p class="steps">1. Select item &rarr; 2. Message &rarr; 3. Collect item</p>
 
 <?php if ($error != ""): ?>
     <div class="alert alert-danger"><?php echo e($error); ?></div>
@@ -146,7 +146,7 @@ require "../includes/header.php";
 
                 <p id="form-error" class="text-danger small"></p>
                 <button type="submit" class="btn btn-success btn-block py-2">Send request &#10148;</button>
-                <a class="btn btn-link btn-block text-muted" href="../collection_points/index.php">Cancel / Back</a>
+                <a class="btn btn-link btn-block text-muted" href="index.php">Cancel / Back</a>
 
             </form>
         </div>
