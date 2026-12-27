@@ -7,8 +7,6 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-    <!-- ?v= makes the browser load the CSS again after it changes -->
     <link rel="stylesheet" href="<?php echo $base; ?>css/style.css?v=<?php echo filemtime(__DIR__ . "/../css/style.css"); ?>">
 </head>
 <body>
@@ -21,7 +19,12 @@ $current = $_SERVER["PHP_SELF"];
 <!-- Menu bar -->
 <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
     <div class="container-fluid">
-        <span class="navbar-brand">&#127891; SiswaShare</span>
+        <span class="navbar-brand">
+            &#127891; SiswaShare
+            <?php if (is_admin()): ?>
+                <span class="badge badge-warning">Admin</span>
+            <?php endif; ?>
+        </span>
 
         <!-- Page links -->
         <ul class="navbar-nav mx-auto">
@@ -33,12 +36,17 @@ $current = $_SERVER["PHP_SELF"];
             <?php if (isset($_SESSION["user_id"])): ?>
                 <li class="nav-item">
                     <a class="nav-link <?php if (strpos($current, "/requests/index.php") !== false) echo "active"; ?>"
-                       href="<?php echo $base; ?>requests/index.php">My Requests</a>
+                       href="<?php echo $base; ?>requests/index.php">
+                        <?php echo is_admin() ? "All requests" : "My requests"; ?>
+                    </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php if (strpos($current, "/requests/create.php") !== false) echo "active"; ?>"
-                       href="<?php echo $base; ?>requests/create.php">Get an item</a>
-                </li>
+
+                <?php if (!is_admin()): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?php if (strpos($current, "/requests/create.php") !== false) echo "active"; ?>"
+                           href="<?php echo $base; ?>requests/create.php">Get an item</a>
+                    </li>
+                <?php endif; ?>
             <?php endif; ?>
         </ul>
 

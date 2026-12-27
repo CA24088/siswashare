@@ -3,6 +3,13 @@ require_once "../includes/db.php";
 require_once "../includes/auth.php";
 require_login();
 
+// Admins approve requests, so they cannot make one
+if (is_admin())
+{
+    header("Location: index.php");
+    exit;
+}
+
 $user_id = $_SESSION["user_id"];
 $item_id = 0;
 $message = "";

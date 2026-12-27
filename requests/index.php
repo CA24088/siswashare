@@ -20,24 +20,28 @@ $sql = "SELECT r.id, r.message, r.status, r.request_date, i.name AS item,
           AND i.name LIKE ?
           AND (? = '' OR r.status = ?)
         ORDER BY r.request_date DESC";
+
 $stmt = mysqli_prepare($conn, $sql);
 mysqli_stmt_bind_param($stmt, "iisss", $user, $admin, $like, $status, $status);
 mysqli_stmt_execute($stmt);
 $requests = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 
-$base = "../";
-$page_title = "Requests";
+$base       = "../";
+$page_title = $admin ? "All requests" : "My requests";
 require "../includes/header.php";
 ?>
 
-<h1 class="page-title"><?php echo $admin ? "All requests" : "My requests"; ?></h1>
+<h1 class="page-title"><?php echo e($page_title); ?></h1>
 
 <form class="form-inline mb-3">
-    <input type="search" name="q" class="form-control mr-2" placeholder="Item name" value="<?php echo e($q); ?>">
+    <input type="search" name="q" class="form-control mr-2" placeholder="Item name"
+           value="<?php echo e($q); ?>">
     <select name="status" class="form-control mr-2">
         <option value="">All statuses</option>
         <?php foreach (array("pending", "approved", "rejected", "collected") as $s): ?>
-            <option value="<?php echo $s; ?>" <?php if ($s == $status) echo "selected"; ?>><?php echo ucfirst($s); ?></option>
+            <option value="<?php echo $s; ?>" <?php if ($s == $status) echo "selected"; ?>>
+                <?php echo ucfirst($s); ?>
+            </option>
         <?php endforeach; ?>
     </select>
     <button class="btn btn-success">Search</button>
@@ -57,10 +61,14 @@ require "../includes/header.php";
             Status: <?php echo e(ucfirst($r["status"])); ?><br>
             Sent: <?php echo e($r["request_date"]); ?>
         </p>
+
         <div class="d-flex">
             <?php if ($r["status"] == "pending" || ($admin && $r["status"] == "approved")): ?>
-                <a class="btn btn-sm btn-outline-success mr-2" href="edit.php?id=<?php echo $r["id"]; ?>">Edit</a>
+                <a class="btn btn-sm btn-outline-success mr-2" href="edit.php?id=<?php echo $r["id"]; ?>">
+                    <?php echo $admin ? "Review" : "Edit"; ?>
+                </a>
             <?php endif; ?>
+
             <?php if ($r["status"] == "pending" || $r["status"] == "rejected"): ?>
                 <form method="post" action="delete.php" onsubmit="return confirm('Delete this request?')">
                     <input type="hidden" name="id" value="<?php echo $r["id"]; ?>">

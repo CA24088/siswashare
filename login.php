@@ -16,13 +16,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     {
         $error = "Enter your email and password.";
     }
-    elseif ($role != "student" && $role != "admin")
-    {
-        $error = "Choose a role.";
-    }
     else
     {
-        // Look for an account with this email
         $sql  = "SELECT id, name, password_hash, role FROM users WHERE email = ?";
         $stmt = mysqli_prepare($conn, $sql);
         mysqli_stmt_bind_param($stmt, "s", $email);
@@ -39,7 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
             $_SESSION["message"]      = "Welcome, " . $user["name"] . ".";
             $_SESSION["message_type"] = "success";
 
-            header("Location: collection_points/index.php");
+            // Admins go to the requests, students to the collection points
+            header("Location: " . ($user["role"] == "admin" ? "requests/index.php" : "collection_points/index.php"));
             exit;
         }
 
@@ -51,6 +47,14 @@ $base       = "";
 $page_title = "Log in";
 require "includes/header.php";
 ?>
+
+<style>
+    /* Highlight the chosen role button */
+    .role-switch input:checked + label {
+        background: #15803d;
+        color: #fff;
+    }
+</style>
 
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
@@ -66,15 +70,14 @@ require "includes/header.php";
                 <form method="post">
 
                     <!-- Role buttons -->
-                    <div class="btn-group btn-group-toggle d-flex mb-3" data-toggle="buttons">
-                        <label class="btn btn-outline-success w-100 <?php if ($role == "student") echo "active"; ?>">
-                            <input type="radio" name="role" value="student"
-                                   <?php if ($role == "student") echo "checked"; ?>> Student
-                        </label>
-                        <label class="btn btn-outline-success w-100 <?php if ($role == "admin") echo "active"; ?>">
-                            <input type="radio" name="role" value="admin"
-                                   <?php if ($role == "admin") echo "checked"; ?>> Admin
-                        </label>
+                    <div class="role-switch btn-group d-flex mb-3">
+                        <input type="radio" class="sr-only" id="role-student" name="role" value="student"
+                               <?php if ($role == "student") echo "checked"; ?>>
+                        <label class="btn btn-outline-success w-100 mb-0" for="role-student">Student</label>
+
+                        <input type="radio" class="sr-only" id="role-admin" name="role" value="admin"
+                               <?php if ($role == "admin") echo "checked"; ?>>
+                        <label class="btn btn-outline-success w-100 mb-0" for="role-admin">Admin</label>
                     </div>
 
                     <div class="form-group">
